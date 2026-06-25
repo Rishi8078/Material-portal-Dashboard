@@ -1,0 +1,2940 @@
+button_card_templates:
+  variable_template:
+    variables:
+      dashboardversion: 1.3.2
+      var_assistsat_entity: |-
+        [[[
+          return localStorage.getItem("view_assist_sensor")
+        ]]]
+      var_dashboard: |-
+        [[[
+          try {
+            return hass.states[variables.var_assistsat_entity].attributes.dashboard || '/view-assist';
+          } catch {
+            return '/view-assist';
+          }
+        ]]]
+      var_mic_switch: |-
+        [[[
+          try {
+            var micdevice = hass.states[variables.var_assistsat_entity].attributes.mute_switch;
+            return `${micdevice}`;
+          } catch { return ""}
+        ]]]
+      var_wake_switch: |-
+        [[[
+          try {
+            var micdevice = hass.states[variables.var_assistsat_entity].attributes.mic_device;
+            if (micdevice.startsWith("assist_satellite.")) {
+              var wakebutton = micdevice.replace("assist_satellite.", "button.") + "_wake";
+              if (wakebutton in hass.states) {
+                return `${wakebutton}`;
+              }
+            }
+            return "";
+          } catch {
+            return "";
+          }
+        ]]]
+      var_mediaplayer_device: |-
+        [[[
+          try {
+            var mediadevice = hass.states[variables.var_assistsat_entity].attributes.mediaplayer_device;
+            return `${mediadevice}`;
+          } catch { return "";}
+        ]]]
+      var_mediaplayer_mute: |-
+        [[[
+          try {
+            var mediadevice = hass.states[variables.var_assistsat_entity].attributes.mediaplayer_device;
+            var mediaplayerstate = hass.states[mediadevice].attributes.is_volume_muted;
+            return `${mediaplayerstate}`;
+          } catch { return "";}
+        ]]]
+      var_assistsat_time_format: |-
+        [[[
+          if (variables.var_assistsat_entity_use_24_hour_time) {
+            return '%H:%M';
+          } else {
+            return '%l:%M';
+          }
+        ]]]
+      var_current_time: |-
+        [[[
+          return `<viewassist-clock server_time=true format='${variables.var_assistsat_time_format}'></viewassist-clock>`;
+        ]]]
+      var_date_short: |-
+        [[[
+          return `<viewassist-clock server_time=true format='%a, %b %e'></viewassist-clock>`;
+        ]]]
+      var_date_long: |-
+        [[[
+          return `<viewassist-clock server_time=true format='%A, %B %d, %Y'></viewassist-clock>`;
+        ]]]
+      var_assistsat_entity_font_style: |
+        [[[
+          try
+          {
+            return states[variables.var_assistsat_entity].attributes.font_style;
+          } catch { return  "Roboto"}
+        ]]]
+      var_assistsat_entity_weather_entity: |
+        [[[
+          try
+          {
+            return states[variables.var_assistsat_entity].attributes.weather_entity;
+          } catch { return  ""}
+        ]]]
+      var_assistsat_entity_responsive_status_icons_size: |
+        [[[
+          try {
+            const baseSize = states[variables.var_assistsat_entity].attributes.status_icons_size || "6vw";
+
+            if (window.viewAssistResponsive?.orientation === "portrait") {
+              const numericValue = parseFloat(baseSize);
+              const unit = baseSize.replace(numericValue.toString(), '');
+              return `${numericValue * 1.5}${unit}`;
+            }
+
+            return baseSize;
+          } catch {
+            return window.viewAssistResponsive?.orientation === "portrait" ? "9vw" : "6vw";
+          }
+        ]]]
+      var_assistsat_entity_use_24_hour_time: |
+        [[[
+          try
+          {
+            return states[variables.var_assistsat_entity].attributes.use_24_hour_time;
+          } catch { return  false}
+        ]]]
+      var_title: |-
+        [[[
+          try
+          {
+            return states[variables.var_assistsat_entity].attributes.title;
+          } catch { return  ""}
+        ]]]
+      var_message: |-
+        [[[
+          try
+          {
+            return states[variables.var_assistsat_entity].attributes.message;
+          } catch { return  ""}
+        ]]]
+      var_image: |-
+        [[[
+          try
+          {
+            return states[variables.var_assistsat_entity].attributes.image;
+          } catch { return  ""}
+        ]]]
+      var_font_size: |-
+        [[[
+          try
+          {
+            return states[variables.var_assistsat_entity].attributes.message_font_size;
+          }
+          catch { return  ""}
+        ]]]
+      var_weather_temperature: |-
+        [[[
+          try
+          {
+            return (states[variables.var_assistsat_entity_weather_entity].attributes.temperature  + '°');
+          }
+          catch { return  ""}
+        ]]]
+      var_weather_icon: |-
+        [[[
+          const weatherIconsDay  = {
+            "clear-night": "mdi:weather-night",
+            "cloudy": "mdi:weather-cloudy",
+            "dust": "mdi:weather-dust",
+            "fog": "mdi:weather-fog",
+            "hail": "mdi:weather-hail",
+            "hazy": "mdi:weather-hazy",
+            "hurricane": "mdi:weather-hurricane",
+            "lightning": "mdi:weather-lightning",
+            "lightning-rainy": "mdi:weather-lightning-rainy",
+            "partlycloudy": "mdi:weather-partly-cloudy",
+            "partly-lightning": "mdi:weather-partly-lightning",
+            "partly-rainy": "mdi:weather-partly-rainy",
+            "partly-snowy": "mdi:weather-partly-snowy",
+            "partly-snowy-rainy": "mdi:weather-partly-snowy-rainy",
+            "pouring": "mdi:weather-pouring",
+            "rainy": "mdi:weather-rainy",
+            "snowy": "mdi:weather-snowy",
+            "snowy-heavy": "mdi:weather-snowy-heavy",
+            "snowy-rainy": "mdi:weather-snowy-rainy",
+            "sunny": "mdi:weather-sunny",
+            "tornado": "mdi:weather-tornado",
+            "windy":  "mdi:weather-windy",
+            "windy-variant": "mdi:weather-windy-variant",
+          };
+          const weatherIconsNight = {
+            ...weatherIconsDay,
+            clear: "mdi:weather-night",
+            sunny: "mdi:weather-night",
+            partlycloudy: "mdi:weather-night-partly-cloudy",
+          };
+          try
+          {
+            var condition = states[variables.var_assistsat_entity_weather_entity].state;
+            if (states['sun.sun'] === 'above_horizon') {
+              var weather_icon = weatherIconsDay[condition];
+            } else {
+              var weather_icon = weatherIconsDay[condition];
+            }
+
+            if (typeof(weather_icon) === 'undefined') {
+              var weather_icon = "mdi:help"
+            }
+            return `${weather_icon}`;
+          } catch { return  ""}
+        ]]]
+      var_current_view: |-
+        [[[
+          try {
+            const pathname = window.location.pathname;
+            const match = pathname.match(/\/view-assist\/([^\/]+)/);
+            return match && match[1] ? match[1] : "";
+          } catch { 
+            return ""; 
+          }
+        ]]]
+  responsive_base:
+    variables:
+      var_orientation_sensor: |-
+        [[[
+          try {
+            const orientationSensor = hass.states[variables.var_assistsat_entity]?.attributes?.orientation_sensor;
+
+            if (orientationSensor && orientationSensor in hass.states) {
+              const state = hass.states[orientationSensor].state;
+              if (state === "portrait" || state === "landscape") {
+                return state;
+              }
+            }
+
+            return "";
+          } catch {
+            return "";
+          }
+        ]]]
+      var_orientation:
+        value: |-
+          [[[
+            const sensorOrientation = variables.var_orientation_sensor;
+            const windowOrientation = window.innerHeight > window.innerWidth 
+              ? "portrait" 
+              : "landscape";
+            const currentOrientation = sensorOrientation || windowOrientation;
+
+            if (!window.viewAssistResponsive) {
+              window.viewAssistResponsive = {
+                orientation: currentOrientation,
+                sensor_available: !!sensorOrientation,
+                lastUpdate: Date.now()
+              };
+            } else {
+              const oldOrientation = window.viewAssistResponsive.orientation;
+              window.viewAssistResponsive.sensor_available = !!sensorOrientation;
+
+              if (oldOrientation !== currentOrientation) {
+                window.viewAssistResponsive.orientation = currentOrientation;
+                window.viewAssistResponsive.lastUpdate = Date.now();
+
+                window.dispatchEvent(new CustomEvent('view-assist-responsive-change', {
+                  detail: window.viewAssistResponsive,
+                  bubbles: true
+                }));
+              }
+            }
+
+            return window.viewAssistResponsive.orientation;
+          ]]]
+        force_eval: true
+  body_template:
+    template:
+      - variable_template
+      - status_icons_content
+      - responsive_base
+    show_state: false
+    show_icon: false
+    show_name: false
+    tap_action:
+      action: call-service
+      service: view_assist.set_state
+      service_data:
+        entity_id: >-
+          [[[ try { return variables.var_assistsat_entity } catch { return  ""
+          }]]]
+        mode: hold
+    double_tap_action:
+      action: call-service
+      service: view_assist.set_state
+      service_data:
+        entity_id: >-
+          [[[ try { return variables.var_assistsat_entity } catch { return  "" }
+          ]]]
+        mode: normal
+    hold_action:
+      action: call-service
+      service: switch.toggle
+      service_data:
+        entity_id: "[[[ try { return variables.var_mic_switch } catch { return  \"\" } ]]]"
+    styles:
+      grid:
+        - grid-template-areas: |
+            "title status"
+            "message message"
+            "assist assist"
+        - grid-template-rows: min-content 1fr
+        - grid-template-columns: 1fr 1fr
+        - row-gap: .5rem
+      card:
+        - min-height: |-
+            [[[
+              try {
+                const screenMode = hass.states[variables.var_assistsat_entity]?.attributes?.screen_mode;
+                if (screenMode === 'no_hide' || screenMode === 'hide_sidebar') {
+                  return 'calc(100vh - var(--header-height))';
+                }
+                return '100vh';
+              } catch {
+                return '100vh';
+              }
+            ]]]
+        - max-height: |-
+            [[[
+              try {
+                const screenMode = hass.states[variables.var_assistsat_entity]?.attributes?.screen_mode;
+                if (screenMode === 'no_hide' || screenMode === 'hide_sidebar') {
+                  return 'calc(100vh - var(--header-height))';
+                }
+                return '100vh';
+              } catch {
+                return '100vh';
+              }
+            ]]]
+        - height: |-
+            [[[
+              try {
+                const screenMode = hass.states[variables.var_assistsat_entity]?.attributes?.screen_mode;
+                if (screenMode === 'no_hide' || screenMode === 'hide_sidebar') {
+                  return 'calc(100vh - var(--header-height))';
+                }
+                return '100vh';
+              } catch {
+                return '100vh';
+              }
+            ]]]
+        - aspect-ratio: |-
+            [[[
+              if (!window.viewAssistResponsive) return "16 / 9";
+
+              return window.viewAssistResponsive.orientation === "portrait" ? "9 / 16" : "16 / 9";
+            ]]]
+        - background: |
+            [[[
+              if (variables.background != null) {
+                return `center / cover no-repeat url(${variables.background})`
+              } else if (variables.var_background != null) {
+                  return `center / cover no-repeat url(${variables.var_background})`
+              } else {
+                return `center / cover no-repeat ${variables.background_color}`
+              }
+            ]]]
+        - background-size: cover
+        - border-radius: 0px
+        - overflow: hidden
+        - color: white
+        - font-family: |-
+            [[[
+              return `"${variables.var_assistsat_entity_font_style}", sans-serif`;
+            ]]]
+        - font-weight: 300
+        - position: relative
+        - box-sizing: border-box
+      custom_fields:
+        title:
+          - position: absolute
+          - justify-self: start
+          - align-self: start
+          - z-index: 1
+          - font-size: |-
+              [[[
+                return window.viewAssistResponsive?.orientation === "portrait" ? "220%" : "200%";
+              ]]]
+          - font-weight: 400
+          - width: max-content
+          - margin-left: 2%
+          - margin-top: "-4%"
+        status:
+          - position: absolute
+          - justify-self: end
+          - align-self: end
+          - justify-content: right
+          - top: 0vh
+          - right: 0vw
+          - z-index: 1
+  status_icons_content:
+    custom_fields:
+      title: "[[[ return variables.var_title ]]]"
+      status:
+        card:
+          type: custom:layout-card
+          layout_type: custom:horizontal-layout
+          cards:
+            - type: custom:layout-card
+              layout_type: grid-layout
+              layout:
+                margin: 0
+                card_margin: 0
+                place-content: end
+                grid-template-columns: |-
+                  [[[
+                    const baseIconSize = variables.var_assistsat_entity_responsive_status_icons_size;
+                    return `repeat(auto-fit, minmax(${baseIconSize}, ${baseIconSize}))`;
+                  ]]]
+              cards: |-
+                [[[{
+                  const buttonList = [];
+
+                  try {
+                    const vaEntity = variables.var_assistsat_entity;
+                    if (!vaEntity || !hass.states[vaEntity]) {
+                      return [];
+                    }
+
+                    const statusIcons = hass.states[vaEntity].attributes.status_icons || [];
+                    const menuItems = hass.states[vaEntity].attributes.menu_items || [];
+                    const menuActive = hass.states[vaEntity].attributes.menu_active || false;
+                    const currentView = variables.var_current_view;
+
+                    const availableTemplates = new Set();
+                    try {
+                      const lovelace = document.querySelector("home-assistant")
+                        ?.shadowRoot?.querySelector("home-assistant-main")
+                        ?.shadowRoot?.querySelector("ha-drawer partial-panel-resolver ha-panel-lovelace")
+                        ?.lovelace;
+
+                      if (lovelace?.config?.button_card_templates) {
+                        Object.keys(lovelace.config.button_card_templates).forEach(template => {
+                          availableTemplates.add(template);
+                        });
+                      }
+                    } catch (e) {
+                    }
+
+                    function isCurrentView(item) {
+                      if (!currentView) return false;
+
+                      if (typeof item === 'string' && !item.includes(':')) {
+                        if (item === currentView) return true;
+
+                        const homePath = hass.states[vaEntity]?.attributes?.home_screen || "/view-assist/clock";
+                        const homeView = homePath.split('/').pop() || "clock";
+                        const templateViewMap = {
+                          "home": homeView
+                        };
+                        if (templateViewMap[item] === currentView) return true;
+                        return false;
+                      }
+
+                      if (typeof item === 'string' && item.includes(':')) {
+                        const parts = item.split('|');
+                        const typeAndTarget = parts[0];
+                        const [type, target] = typeAndTarget.split(':');
+
+                        if (type === 'view') {
+                          const viewName = target.includes('/') ?
+                            target.split('/').pop() : target;
+                          return viewName === currentView;
+                        }
+                      }
+
+                      return false;
+                    }
+
+                    const addedItems = new Set();
+
+                    function addIconToList(icon, isDynamicItem = false) {
+                      if (icon === "menu") return;
+
+                      if (isCurrentView(icon)) {
+                        return;
+                      }
+
+                      let buttonConfig;
+
+                      if (isDynamicItem) {
+                        const type = icon.split(':')[0];
+                        buttonConfig = {
+                          type: "custom:button-card",
+                          template: `dynamic_${type}_item`,
+                          variables: {
+                            menu_item: icon,
+                            entity_id: vaEntity
+                          }
+                        };
+                      } else {
+                        if (availableTemplates.size > 0 && !availableTemplates.has(icon)) {
+                          buttonConfig = {
+                            type: "custom:button-card",
+                            template: "icon_template",
+                            icon: "mdi:alert-circle-outline",
+                            name: icon,
+                            styles: {
+                              card: [{ "border": "2px dashed rgba(255, 152, 0, 0.8)" }],
+                              icon: [{ "color": "rgba(255, 152, 0, 0.9)" }],
+                              name: [{ 
+                                "font-size": "0.7em",
+                                "color": "rgba(255, 152, 0, 0.9)",
+                                "padding-top": "4px"
+                              }]
+                            },
+                            show_name: true,
+                            tap_action: {
+                              action: "none"
+                            }
+                          };
+                        } else {
+                          buttonConfig = {
+                            type: "custom:button-card",
+                            template: icon
+                          };
+                        }
+                      }
+
+                      const key = icon;
+                      if (addedItems.has(key)) return;
+
+                      addedItems.add(key);
+                      buttonList.push(buttonConfig);
+                    }
+
+                    if (menuActive) {
+                      const reversedMenuItems = [...menuItems].reverse();
+                      reversedMenuItems.forEach(item => {
+                        if (item !== "menu") {
+                          if (item.includes(':')) {
+                            addIconToList(item, true);
+                          } else {
+                            addIconToList(item, false);
+                          }
+                        }
+                      });
+                    }
+
+                    statusIcons.forEach(icon => {
+                      if (icon !== "menu") {
+                        if (icon.includes(':')) {
+                          addIconToList(icon, true);
+                        } else {
+                          addIconToList(icon, false);
+                        }
+                      }
+                    });
+
+                    if (hass.states[vaEntity].attributes.menu_config === "menu_enabled_button_visible" &&
+                        !addedItems.has("menu")) {
+                      buttonList.push({
+                        type: "custom:button-card",
+                        template: "menu"
+                      });
+                    }
+                  } catch (e) {
+                  }
+
+                  return buttonList;
+                }]]]
+  status_icons_overlay:
+    template:
+      - variable_template
+      - responsive_base
+      - status_icons_content
+    show_state: false
+    show_icon: false
+    show_name: false
+    triggers_update: all
+    styles:
+      card: null
+      custom_fields:
+        status:
+          - position: fixed
+          - top: |-
+              [[[
+                try {
+                  const screenMode = hass.states[variables.var_assistsat_entity]?.attributes?.screen_mode;
+                  if (screenMode === 'no_hide' || screenMode === 'hide_sidebar') {
+                    return 'calc(0vh + var(--header-height))';
+                  }
+                  return '0vh';
+                } catch {
+                  return '0vh';
+                }
+              ]]]
+          - right: 0vw
+          - z-index: 4
+  icon_template:
+    template: variable_template
+    color_type: card
+    show_name: false
+    size: 90%
+    padding: 0px
+    styles:
+      card:
+        - background-color: transparent
+        - border-width: 0px
+        - aspect-ratio: 1 / 1
+      icon:
+        - display: grid
+        - color: white
+  dynamic_view_item:
+    template: icon_template
+    icon: |-
+      [[[
+        const parts = variables.menu_item.split('|');
+        const icon = parts.length > 1 ? parts[1] : 'view-dashboard';
+        return `mdi:${icon}`;
+      ]]]
+    tap_action:
+      action: call-service
+      service: view_assist.navigate
+      service_data:
+        device: "[[[ return variables.entity_id; ]]]"
+        path: |-
+          [[[
+            const parts = variables.menu_item.split('|');
+            const typeAndTarget = parts[0];
+            const target = typeAndTarget.split(':')[1];
+            const base = variables.var_dashboard || '/view-assist';
+            return target.startsWith('/') ? target : `${base}/${target}`;
+          ]]]
+  dynamic_entity_item:
+    template: icon_template
+    state_display: none
+    entity: |-
+      [[[
+        const parts = variables.menu_item.split('|');
+        const typeAndTarget = parts[0];
+        return typeAndTarget.split(':')[1];
+      ]]]
+    icon: |-
+      [[[
+        const parts = variables.menu_item.split('|');
+        const typeAndTarget = parts[0];
+        const entityId = typeAndTarget.split(':')[1];
+        const iconOptions = parts.length > 1 ? parts[1].split(',') : ['help-circle'];
+
+        let icon = iconOptions[0];
+
+        if (iconOptions.length > 1 && hass.states[entityId]) {
+          const state = hass.states[entityId].state;
+
+          if (state === 'off' && iconOptions[1]) {
+            icon = iconOptions[1];
+          }
+        }
+
+        return `mdi:${icon}`;
+      ]]]
+    tap_action:
+      action: toggle
+      entity: |-
+        [[[
+          const parts = variables.menu_item.split('|');
+          const typeAndTarget = parts[0];
+          return typeAndTarget.split(':')[1];
+        ]]]
+    hold_action:
+      action: more-info
+      entity: |-
+        [[[
+          const parts = variables.menu_item.split('|');
+          const typeAndTarget = parts[0];
+          return typeAndTarget.split(':')[1];
+        ]]]
+  dynamic_service_item:
+    template: icon_template
+    icon: |-
+      [[[
+        const parts = variables.menu_item.split('|');
+        const icon = parts.length > 1 ? parts[1] : 'cog';
+        return `mdi:${icon}`;
+      ]]]
+    tap_action:
+      action: call-service
+      service: |-
+        [[[
+          const parts = variables.menu_item.split('|');
+          const typeAndTarget = parts[0];
+          return typeAndTarget.split(':')[1];
+        ]]]
+      service_data: {}
+  mediaplayer:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:volume-off
+    tap_action:
+      action: call-service
+      service: media_player.volume_mute
+      service_data:
+        entity_id: "[[[ return variables.var_mediaplayer_device ]]]"
+        is_volume_muted: false
+  mic:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:microphone-off
+    tap_action:
+      action: call-service
+      service: homeassistant.turn_off
+      service_data:
+        entity_id: "[[[ return variables.var_mic_switch ]]]"
+  hold:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:hand-back-left
+    tap_action:
+      action: call-service
+      service: view_assist.set_state
+      service_data:
+        mode: normal
+        entity_id: "[[[ return variables.var_assistsat_entity ]]]"
+  cycle:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:sync
+    tap_action:
+      action: call-service
+      service: view_assist.set_state
+      service_data:
+        mode: normal
+        entity_id: "[[[ return variables.var_assistsat_entity ]]]"
+  dnd:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:minus-circle
+    tap_action:
+      action: call-service
+      service: view_assist.set_state
+      service_data:
+        do_not_disturb: false
+        entity_id: "[[[ return variables.var_assistsat_entity ]]]"
+  weather:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:weather-sunny
+    tap_action:
+      action: call-service
+      service: view_assist.navigate
+      service_data:
+        device: "[[[ return variables.var_assistsat_entity ]]]"
+        path: "[[[ return `${variables.var_dashboard}/weather` ]]]"
+  home:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:home
+    tap_action:
+      action: call-service
+      service: view_assist.navigate
+      service_data:
+        device: "[[[ return variables.var_assistsat_entity ]]]"
+        path: home
+  menu:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:menu
+    tap_action:
+      action: call-service
+      service: view_assist.toggle_menu
+      service_data:
+        entity_id: "[[[ return variables.var_assistsat_entity ]]]"
+        show: >-
+          [[[ return
+          !states[variables.var_assistsat_entity].attributes.menu_active ]]]
+    hold_action:
+      action: call-service
+      service: view_assist.set_state
+      service_data:
+        entity_id: "[[[ return variables.var_assistsat_entity ]]]"
+        mode: hold
+  camera:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:cctv
+    tap_action:
+      action: call-service
+      service: view_assist.navigate
+      service_data:
+        device: "[[[ return variables.var_assistsat_entity ]]]"
+        path: "[[[ return `${variables.var_dashboard}/camera` ]]]"
+  music:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:music
+    tap_action:
+      action: call-service
+      service: view_assist.navigate
+      service_data:
+        device: "[[[ return variables.var_assistsat_entity ]]]"
+        path: "[[[ return `${variables.var_dashboard}/music` ]]]"
+  wake:
+    type: custom:button-card
+    template: icon_template
+    icon: mdi:button-pointer
+    tap_action:
+      action: call-service
+      service: button.press
+      service_data:
+        entity_id: "[[[ return variables.var_wake_switch ]]]"
+  stylish_scene:
+    aspect_ratio: 1/1
+    show_name: false
+    show_state: false
+    update_interval: 1s
+    variables:
+      scene_name: ""
+    state:
+      - operator: template
+        value: |
+          [[[ 
+            const active_scene = states['input_text.active_bedroom_scene'];
+            if (!active_scene || active_scene.state !== variables.scene_name) return false;
+            const lastChanged = new Date(active_scene.last_changed);
+            const secondsPassed = (new Date().getTime() - lastChanged.getTime()) / 1000;
+            return secondsPassed < 5;
+          ]]]
+        styles:
+          card:
+            - background: rgba(var(--rgb-primary-color), 0.12)
+            - border: none
+            - box-shadow: none
+          icon:
+            - color: var(--primary-color)
+            - opacity: "0.9"
+            - filter: none
+    styles:
+      card:
+        - border-radius: 16px
+        - background: rgba(255, 255, 255, 0.05)
+        - border: none
+        - backdrop-filter: blur(20px)
+        - "-webkit-backdrop-filter": blur(20px)
+        - transition: all 0.2s ease-in-out
+        - box-shadow: none
+      icon:
+        - color: var(--paper-item-icon-color)
+        - opacity: "0.5"
+        - transition: all 0.2s ease-in-out
+    card_mod:
+      style: |
+        ha-card:hover {
+          transform: translateY(-1px);
+          background: rgba(255, 255, 255, 0.08);
+        } ha-card:active {
+          transform: scale(0.95);
+        }
+  material_scene:
+    aspect_ratio: 1/1
+    size: 40%
+    tap_action:
+      haptic: medium
+    styles:
+      card:
+        - border-radius: 16px
+        - width: 72px
+        - height: 72px
+        - background-color: rgba(255, 255, 255, 0.05)
+        - border: none
+        - box-shadow: none
+        - backdrop-filter: blur(20px)
+        - "-webkit-backdrop-filter": blur(20px)
+      icon:
+        - width: 28px
+        - color: var(--primary-text-color)
+    card_mod:
+      style: |
+        ha-card {
+          transition:
+            transform 140ms ease,
+            background-color 200ms ease;
+        }
+        ha-card:active {
+          transform: scale(0.94);
+        }
+  entity:
+    show_state: true
+    tap_action:
+      action: more-info
+      haptic: medium
+    state:
+      - value: "on"
+        styles:
+          card:
+            - background-color: var(--yellow)
+            - border: none
+            - box-shadow: none
+          icon:
+            - color: var(--black)
+          name:
+            - color: var(--black)
+          label:
+            - color: var(--black)
+            - opacity: "0.5"
+      - value: "off"
+        styles:
+          card:
+            - background: rgba(255, 255, 255, 0.05)
+            - border: none
+            - box-shadow: none
+          icon:
+            - width: 24px
+            - color: var(--contrast20)
+          name:
+            - color: var(--contrast20)
+          label:
+            - color: var(--contrast9)
+    styles:
+      grid:
+        - grid-template-columns: 33% auto 33%
+        - grid-template-rows: 34% 16% 25% 25%
+        - grid-template-areas: |
+            "i i i"
+            ". . ."
+            "s s s"
+            "n n n"
+      icon:
+        - width: 26px
+        - margin-left: "-0.5%"
+        - margin-top: 1%
+      img_cell:
+        - justify-content: flex-start
+        - margin-top: "-4px"
+      state:
+        - justify-self: start
+        - font-size: 14px
+        - font-weight: 700
+        - margin-bottom: 0px
+      card:
+        - height: 100px
+        - border-radius: 16px
+        - padding: 12px 0 12px 14px
+        - box-sizing: border-box
+        - "--mdc-ripple-press-opacity": 0
+        - border: none
+        - box-shadow: none
+      name:
+        - justify-self: start
+        - font-size: 12px
+  material_light:
+    show_state: true
+    size: 30%
+    aspect_ratio: 1/1
+    tap_action:
+      action: toggle
+      haptic: medium
+    double_tap_action:
+      action: more-info
+    card_mod:
+      style: |
+        ha-card {
+          backdrop-filter: blur(20px) !important;
+          -webkit-backdrop-filter: blur(20px) !important;
+          transition: transform 140ms ease;
+        }
+        ha-card:active {
+          transform: scale(0.96);
+        }
+    styles:
+      name:
+        - font-size: 11px
+        - padding-bottom: 3px
+        - font-weight: 500
+      state:
+        - font-size: 13px
+        - padding-bottom: 8px
+        - opacity: 0.6
+      card:
+        - background: rgba(255, 255, 255, 0.05)
+        - border: none
+        - box-shadow: none
+        - border-radius: 16px
+    state:
+      - value: "on"
+        styles:
+          card:
+            - background-color: rgba(255, 255, 255, 0.85)
+            - border: none
+          name:
+            - color: "#1c1c1e"
+          state:
+            - color: "#1c1c1e"
+            - opacity: 0.7
+          icon:
+            - color: |
+                [[[
+                  if (entity.attributes.rgb_color) {
+                    return `rgb(${entity.attributes.rgb_color.join(',')})`;
+                  }
+                  return '#1c1c1e';
+                ]]]
+  seamless_stat:
+    show_name: true
+    show_state: true
+    styles:
+      card:
+        - background: rgba(255, 255, 255, 0.05)
+        - border: none
+        - border-radius: 16px
+        - padding: 16px 20px
+        - box-shadow: none
+        - backdrop-filter: blur(20px)
+        - "-webkit-backdrop-filter": blur(20px)
+      grid:
+        - grid-template-areas: |
+            "i n"
+            "i s"
+        - grid-template-columns: auto 1fr
+        - grid-template-rows: auto auto
+        - column-gap: 16px
+      icon:
+        - color: var(--primary-text-color)
+        - width: 24px
+        - opacity: 0.6
+      name:
+        - font-size: 13px
+        - font-weight: 500
+        - color: rgba(255, 255, 255, 0.5)
+        - justify-self: start
+        - align-self: start
+      state:
+        - font-size: 16px
+        - font-weight: 600
+        - color: var(--primary-text-color)
+        - justify-self: start
+        - align-self: end
+views:
+  - type: panel
+    title: Clock
+    path: clock
+    cards:
+      - type: custom:button-card
+        variables:
+          clockcardversion: 4.3.0
+          var_assistsat_entity: assist.satellite
+          var_weather_entity: weather.pirateweather
+        template:
+          - variable_template
+          - responsive_base
+          - body_template
+        styles:
+          card:
+            - background-color: "#050507"
+            - border-radius: 0
+            - box-shadow: none
+            - padding: 0
+            - height: 100vh
+            - width: 100vw
+            - overflow: hidden
+        custom_fields:
+          content: |
+            [[[
+              const isNight = hass.states[variables.var_assistsat_entity]?.attributes?.mode === "night";
+              const isPortrait = window.viewAssistResponsive?.orientation === "portrait";
+
+              const fontUI = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+              const fontDisplay = "SF Pro Display, system-ui, sans-serif";
+
+              const textPrimary = "#ffffff";
+              const textSecondary = "#f1f5f9";
+              const textMuted = "#cbd5e1";
+
+              // ==================== NIGHT MODE ====================
+              if (isNight) {
+                return `
+                  <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#000; font-family:${fontDisplay};">
+                    <div style="font-size:${isPortrait ? '25vw' : '16vw'}; font-weight:200; color:rgba(255,255,255,0.08); letter-spacing:-0.07em;">
+                      ${variables.var_current_time || '00:00'}
+                    </div>
+                  </div>
+                `;
+              }
+
+              // ==================== DAY MODE ====================
+              const weather = hass.states[variables.var_weather_entity];
+              let temp = '--';
+              let condition = 'cloudy';
+              let icon = 'mdi:weather-cloudy';
+              let iconColor = '#cbd5e1';
+
+              if (weather) {
+                temp = Math.round(weather.attributes.temperature || 0);
+                condition = weather.state;
+                const map = {
+                  "sunny": {i:"mdi:weather-sunny", c:"#fbbf24"},
+                  "clear-night": {i:"mdi:weather-night", c:"#818cf8"},
+                  "partlycloudy": {i:"mdi:weather-partly-cloudy", c:"#e2e8f0"},
+                  "cloudy": {i:"mdi:weather-cloudy", c:"#cbd5e1"},
+                  "rainy": {i:"mdi:weather-rainy", c:"#60a5fa"},
+                  "pouring": {i:"mdi:weather-pouring", c:"#3b82f6"},
+                  "snowy": {i:"mdi:weather-snowy", c:"#e0f2fe"},
+                  "fog": {i:"mdi:weather-fog", c:"#9ca3af"},
+                  "windy": {i:"mdi:weather-windy", c:"#a1a1aa"}
+                };
+                const m = map[condition] || map["cloudy"];
+                icon = m.i;
+                iconColor = m.c;
+
+                if (condition === 'sunny' && hass.states['sun.sun']?.state === 'below_horizon') {
+                  icon = "mdi:weather-night"; 
+                  iconColor = "#818cf8";
+                }
+              }
+
+              const time = variables.var_current_time || '00:00';
+              const now = new Date();
+              const dayName = now.toLocaleDateString(undefined, {weekday:'long'});
+              const dateStr = now.toLocaleDateString(undefined, {month:'long', day:'numeric'});
+              
+              // Updated Greeting Logic
+              const hour = now.getHours();
+              const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Good night';
+
+              // Assist
+              const assist = hass.states[variables.var_assistsat_entity];
+              let assistText = '';
+              if (assist) {
+                if (assist.state === 'listening') assistText = 'Listening...';
+                else if (assist.state === 'processing') assistText = 'Thinking...';
+                else if (assist.state === 'responding') assistText = assist.attributes?.reply || '';
+                else assistText = assist.attributes?.transcript || assist.attributes?.last_transcript || '';
+              }
+
+              return `
+                <div style="position:absolute; inset:0; background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.85) 100%), url('https://picsum.photos/1920/1080?random&sig=${Math.floor(Date.now()/30000)}'); background-size:cover; background-position:center; font-family:${fontUI};">
+
+                  <div style="position:absolute; top:5vh; left:5vw; right:5vw; display:flex; justify-content:space-between; align-items:center; z-index:10; text-shadow:0 2px 10px rgba(0,0,0,0.7);">
+                    
+                    <div style="display:flex; align-items:center; gap:${isPortrait ? '2vw' : '0.8vw'};">
+                      <ha-icon icon="${icon}" style="--mdc-icon-size:${isPortrait ? '7vw' : '2.8vw'}; color:${iconColor}; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));"></ha-icon>
+                      <div style="font-size:${isPortrait ? '5.5vw' : '2vw'}; font-weight:500; color:${textPrimary};">${temp}°</div>
+                      <div style="font-size:${isPortrait ? '4vw' : '1.4vw'}; font-weight:400; color:${textMuted}; text-transform:capitalize; margin-left:0.5vw;">
+                        ${condition.replace(/-/g, ' ')}
+                      </div>
+                    </div>
+
+                    <div style="font-size:${isPortrait ? '4.5vw' : '1.6vw'}; font-weight:500; color:${textSecondary};">
+                      ${dayName}, ${dateStr}
+                    </div>
+
+                  </div>
+
+                  <div style="position:absolute; bottom:6vh; left:5vw; right:5vw; display:flex; flex-direction:column; justify-content:flex-end; text-align:left; gap:1vh;">
+
+                    <div style="font-size:${isPortrait ? '5vw' : '2.3vw'}; color:${textSecondary}; line-height:1.35; min-height:2.6em; text-shadow:0 3px 12px rgba(0,0,0,0.8); max-width:80%;">
+                      ${assistText || ''}
+                    </div>
+
+                    <div>
+                      <div style="font-size:${isPortrait ? '26vw' : '14vw'}; font-weight:600; line-height:0.85; letter-spacing:-0.04em; color:${textPrimary}; text-shadow:0 8px 32px rgba(0,0,0,0.8);">
+                        ${time}
+                      </div>
+                      <div style="font-size:${isPortrait ? '8vw' : '3.5vw'}; font-weight:300; letter-spacing:-0.02em; color:${textSecondary}; margin-top:1.5vh; text-shadow:0 4px 16px rgba(0,0,0,0.8);">
+                        ${greeting}, <span style="font-weight:700;">Rishi</span>.
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              `;
+            ]]]
+  - title: Home
+    path: home
+    icon: mdi:home-outline
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:button-card
+            entity: weather.pirateweather
+            update_interval: 60000
+            show_state: false
+            show_icon: false
+            name: |
+              [[[
+                const hour = new Date().getHours();
+                const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Good night';
+                const time = new Date().toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
+                const date = new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
+                return `
+                  <div style="text-align: left; color: #ffffff;">
+                    <div style="font-size: 32px; font-weight: 300; letter-spacing: -0.5px; line-height: 1.2; height: 38.4px; display: flex; align-items: center;">
+                      ${greeting}, <span style="font-weight: 700; margin-left: 6px;">Rishi</span>.
+                    </div>
+                    <div style="font-size: 14px; font-weight: 500; opacity: 0.5; line-height: 1.2; margin-top: 6px;">
+                      ${time} &bull; ${date}
+                    </div>
+                  </div>
+                `;
+              ]]]
+            styles:
+              card:
+                - background: none
+                - border: none
+                - box-shadow: none
+                - padding: 10px 0px 20px 0px
+              grid:
+                - grid-template-areas: |
+                    "n weather"
+                - grid-template-columns: 1fr auto
+                - grid-template-rows: auto
+              name:
+                - justify-self: start
+                - align-self: start
+                - text-align: left
+              custom_fields:
+                weather:
+                  - justify-self: end
+                  - align-self: start
+                  - text-align: right
+            custom_fields:
+              weather: |
+                [[[
+                  const temp = Math.round(entity.attributes.temperature) + '°';
+                  const apparent = Math.round(entity.attributes.apparent_temperature) + '°';
+                  const weather = entity.state;
+                  let icon = weather;
+                  if (weather === 'partlycloudy' && states['sun.sun'] && states['sun.sun'].state === 'below_horizon') {
+                    icon = 'partly-cloudy-night';
+                  }
+                  let cond = weather;
+                  if (weather === 'clear-night') cond = 'Clear';
+                  else if (weather === 'clear') cond = 'Sunny';
+                  else if (weather === 'partlycloudy') cond = 'Partly Cloudy';
+                  else { cond = weather.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()); }
+                  return `
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; text-align: right; color: #ffffff;">
+                      <div style="display: flex; align-items: center; gap: 8px; height: 38.4px;">
+                        <img src="/local/weather_icons/${icon}.svg" style="width: 32px; height: 32px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.3));" />
+                        <span style="font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -0.5px;">${temp}</span>
+                      </div>
+                      <div style="font-size: 14px; font-weight: 500; opacity: 0.5; line-height: 1.2; margin-top: 6px;">${cond} &bull; Feels ${apparent}</div>
+                    </div>
+                  `;
+                ]]]
+            grid_options:
+              columns: full
+      - type: grid
+        column_span: 1
+        cards:
+          - square: false
+            type: grid
+            columns: 2
+            cards:
+              - type: custom:timeflow-card
+                title: Month
+                subtitle: >-
+                  {% set start = now().replace(day=1, hour=0, minute=0,
+                  second=0, microsecond=0) %} {% set next_month = (start +
+                  timedelta(days=32)).replace(day=1) %} {{ ((now() -
+                  start).total_seconds() / (next_month - start).total_seconds()
+                  * 100) | round(1) }}%
+                target_date: >-
+                  {% set next_month = (now().replace(day=28) +
+                  timedelta(days=4)).replace(day=1) %} {{ (next_month -
+                  timedelta(seconds=1)).strftime('%Y-%m-%dT%H:%M:%S') }}
+                creation_date: >-
+                  {{ now().replace(day=1, hour=0, minute=0,
+                  second=0).strftime('%Y-%m-%dT%H:%M:%S') }}
+                show_days: true
+                show_hours: false
+                show_minutes: false
+                show_seconds: false
+                color: "#40C4FF"
+                background_color: rgba(64, 196, 255, 0.2)
+                progress_color: "#40C4FF"
+                stroke_width: 8
+                mode: count_down
+                compact_format: false
+                style: gridy
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        background-color: rgba(64, 196, 255, 0.1) !important;
+                        border-radius: 16px !important;
+                        border: none !important;
+                        box-shadow: none !important;
+                      }
+                      ha-card .card-content {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        justify-content: space-between !important;
+                      }
+                      ha-card .header .subtitle {
+                        font-size: 1.8rem !important;
+                        font-weight: 800 !important;
+                        background: linear-gradient(45deg, #40C4FF, #00B0FF);
+                        -webkit-background-clip: text;
+                        -webkit-text-fill-color: transparent;
+                      }
+                      ha-card .header .title {
+                        font-size: 1.2rem !important;
+                        color: #40C4FF !important;
+                        font-weight: 600 !important;
+                        opacity: 0.8 !important;
+                      }
+                      ha-card .header { margin-bottom: 0 !important; }
+                      ha-card .content { margin-top: 0 !important; }
+              - type: custom:timeflow-card
+                title: Today
+                subtitle: " {{ (now().hour / 24 * 100) | round() }}%"
+                target_date: >-
+                  {{ (now().replace(hour=23, minute=59,
+                  second=59)).strftime('%Y-%m-%dT%H:%M:%S') }}
+                creation_date: >-
+                  {{ now().replace(hour=0, minute=0,
+                  second=0).strftime('%Y-%m-%dT%H:%M:%S') }}
+                show_days: false
+                show_hours: true
+                show_minutes: true
+                show_seconds: true
+                color: "#FFCC00"
+                background_color: rgba(255, 204, 0, 0.2)
+                progress_color: "#FFCC00"
+                stroke_width: 8
+                mode: count_down
+                compact_format: true
+                style: gridy
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        background-color: rgba(255, 204, 0, 0.1) !important;
+                        border-radius: 16px !important;
+                        border: none !important;
+                        box-shadow: none !important;
+                      }
+                      ha-card .card-content {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        justify-content: space-between !important;
+                      }
+                      ha-card .header .subtitle {
+                        font-size: 1.8rem !important;
+                        font-weight: 800 !important;
+                        background: linear-gradient(45deg, #FFCC00, #FF9500);
+                        -webkit-background-clip: text;
+                        -webkit-text-fill-color: transparent;
+                      }
+                      ha-card .header .title {
+                        font-size: 1.2rem !important;
+                        color: #FFCC00 !important;
+                        font-weight: 600 !important;
+                        opacity: 0.8 !important;
+                      }
+                      ha-card .header { margin-bottom: 0 !important; }
+                      ha-card .content { margin-top: 0 !important; }
+          - square: false
+            type: grid
+            columns: 2
+            cards:
+              - type: custom:button-card
+                template: seamless_stat
+                entity: sensor.claude_usage_rishi_pro_session_usage
+                name: Claude Usage
+                icon: mdi:robot-outline
+              - type: custom:button-card
+                template: seamless_stat
+                entity: sensor.desktop_linux_cpu_usage
+                name: Desk PC CPU
+                icon: mdi:cpu-64-bit
+          - square: true
+            type: grid
+            columns: 6
+            cards:
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:power
+                variables:
+                  scene_name: turn_off
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: scene
+                    entity_id: scene.turn_off
+                    name: turn_off
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:weather-cloudy
+                variables:
+                  scene_name: daylight
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: scene
+                    entity_id: scene.daylight
+                    name: daylight
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:weather-sunset-down
+                variables:
+                  scene_name: evening
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: scene
+                    entity_id: scene.warm_evening
+                    name: evening
+              - type: custom:button-card
+                template: stylish_scene
+                icon: phu:ikea-sinnerlig
+                variables:
+                  scene_name: relaxation
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: scene
+                    entity_id: scene.relaxation
+                    name: relaxation
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:magic-staff
+                variables:
+                  scene_name: preset_magic
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: preset
+                    entity_id: d648408d-58ab-4768-b192-47ce06dc8e61
+                    name: preset_magic
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:flare
+                variables:
+                  scene_name: preset_flare
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: preset
+                    entity_id: 8072c23c-c25e-425f-b93e-0402c169f1f3
+                    name: preset_flare
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:creation
+                variables:
+                  scene_name: preset_creation
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: preset
+                    entity_id: dbffbd71-7f65-428a-9ac7-0db51057d31a
+                    name: preset_creation
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:sofa
+                variables:
+                  scene_name: preset_sofa
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: preset
+                    entity_id: de7eda64-84bf-4ed6-a4fa-76e0ebdd1968
+                    name: preset_sofa
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:fireplace
+                variables:
+                  scene_name: preset_fireplace
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: preset
+                    entity_id: 66893c7e-4535-46d4-b9c7-fb6f5a80faa9
+                    name: preset_fireplace
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:snowflake
+                variables:
+                  scene_name: preset_snow
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: preset
+                    entity_id: 6a794ffd-3564-493d-a9ad-a1abcec8b81c
+                    name: preset_snow
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:chili-mild
+                variables:
+                  scene_name: preset_chili
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: preset
+                    entity_id: 0834f278-ef59-4655-940c-a078650d2e86
+                    name: preset_chili
+              - type: custom:button-card
+                template: stylish_scene
+                icon: mdi:auto-fix
+                variables:
+                  scene_name: preset_autofix
+                tap_action:
+                  action: call-service
+                  service: script.activate_bedroom_scene
+                  haptic: medium
+                  data:
+                    type: preset
+                    entity_id: 667e4f15-4abf-4c56-8ef4-74fe1df422b8
+                    name: preset_autofix
+      - type: grid
+        column_span: 1
+        cards:
+          - square: false
+            type: grid
+            columns: 4
+            cards:
+              - type: custom:button-card
+                template: material_light
+                name: String Lights
+                entity: light.smart_light_rgbcw_3
+                icon: phu:floor-lamp
+              - type: custom:button-card
+                template: material_light
+                name: Ikea Lamp
+                entity: light.smart_light_rgbcw_2_2
+                icon: phu:ikea-paparlamp
+              - type: custom:button-card
+                template: material_light
+                name: RGB Lights
+                entity: light.rgb_strip_2
+                icon: mdi:led-strip-variant
+              - type: custom:button-card
+                template: material_light
+                name: Ikea Bed Lamp
+                entity: light.ikea_lamp_2_2
+                icon: phu:ikea-paparlamp
+          - type: custom:timeflow-card-beta
+            title: Alexa
+            auto_discover_alexa: true
+            show_alexa_device: false
+            show_timer_info: false
+            expired_animation: false
+            compact_format: false
+            icon_size: 48
+            header_icon: phu:alexa-logo
+            header_icon_background: "#51575140"
+            style: classic-compact
+            background_color: null
+            mode: count_down
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    border-radius: 16px !important;
+                    border: none !important;
+                    background: rgba(255, 255, 255, 0.05) !important;
+                    backdrop-filter: blur(20px) !important;
+                    -webkit-backdrop-filter: blur(20px) !important;
+                    box-shadow: none !important;
+                  }
+    cards: []
+  - title: Weather
+    path: weather
+    icon: mdi:weather-partly-cloudy
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:button-card
+            entity: weather.pirateweather
+            update_interval: 60000
+            show_state: false
+            show_icon: false
+            name: |
+              [[[
+                const location = entity?.attributes?.friendly_name || hass.config.location_name || "Hamburg";
+                const date = new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
+                return `
+                  <div style="text-align: left; color: #ffffff;">
+                    <div style="font-size: 32px; font-weight: 300; letter-spacing: -0.5px; line-height: 1.2; height: 38.4px; display: flex; align-items: center;">
+                      Weather & <span style="font-weight: 700; margin-left: 6px;">Forecast</span>.
+                    </div>
+                    <div style="font-size: 14px; font-weight: 500; opacity: 0.5; line-height: 1.2; margin-top: 6px;">
+                      ${location} &bull; ${date}
+                    </div>
+                  </div>
+                `;
+              ]]]
+            styles:
+              card:
+                - background: none
+                - border: none
+                - box-shadow: none
+                - padding: 10px 0px 24px 0px
+              grid:
+                - grid-template-areas: |
+                    "n weather"
+                - grid-template-columns: 1fr auto
+                - grid-template-rows: auto
+              name:
+                - justify-self: start
+                - align-self: start
+                - text-align: left
+              custom_fields:
+                weather:
+                  - justify-self: end
+                  - align-self: start
+                  - text-align: right
+            custom_fields:
+              weather: |
+                [[[
+                  const nextSetting = states['sun.sun']?.attributes?.next_setting;
+                  const nextRising = states['sun.sun']?.attributes?.next_rising;
+                  const isNight = states['sun.sun']?.state === 'below_horizon';
+                  
+                  let timeStr = '';
+                  let label = '';
+                  if (isNight && nextRising) {
+                    timeStr = new Date(nextRising).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit', hour12: false});
+                    label = 'Sunrise';
+                  } else if (nextSetting) {
+                    timeStr = new Date(nextSetting).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit', hour12: false});
+                    label = 'Sunset';
+                  }
+
+                  return `
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; text-align: right; color: #ffffff;">
+                      <div style="display: flex; align-items: center; gap: 6px; height: 38.4px;">
+                        <ha-icon icon="${isNight ? 'mdi:weather-sunset-up' : 'mdi:weather-sunset-down'}" style="--mdc-icon-size: 22px; opacity: 0.6;"></ha-icon>
+                        <span style="font-size: 24px; font-weight: 400; letter-spacing: -0.5px; margin-left: 4px;">${timeStr}</span>
+                      </div>
+                      <div style="font-size: 14px; font-weight: 500; opacity: 0.5; line-height: 1.2; margin-top: 6px;">Next ${label}</div>
+                    </div>
+                  `;
+                ]]]
+            grid_options:
+              columns: full
+          - type: custom:button-card
+            entity: weather.pirateweather
+            triggers_update: all
+            show_name: false
+            show_icon: false
+            show_state: false
+            grid_options:
+              columns: full
+            styles:
+              card:
+                - background: none
+                - border: none
+                - box-shadow: none
+                - padding: 12px 4px 12px 4px
+                - font-family: var(--paper-font-body1_-_font-family, inherit)
+              grid:
+                - grid-template-areas: |
+                    "main_info"
+                    "timeline"
+                    "forecast_strips"
+                - grid-template-columns: 1fr
+                - grid-template-rows: auto auto auto
+                - row-gap: 36px
+              custom_fields:
+                main_info:
+                  - justify-self: stretch
+                timeline:
+                  - justify-self: stretch
+                forecast_strips:
+                  - justify-self: stretch
+                  - margin-top: "-12px"
+            custom_fields:
+              main_info: |
+                [[[
+                  if (!entity) return '';
+                  const temp = Math.round(entity.attributes.temperature || 0);
+                  const cond = entity.state || 'unknown';
+                  const apparent = Math.round(entity.attributes.apparent_temperature || temp);
+
+                  const formatCond = (c) => {
+                    if (!c || c === 'unavailable' || c === 'unknown') return 'Unknown';
+                    if (c === 'partlycloudy') return 'Partly Cloudy';
+                    if (c === 'clear-night') return 'Clear';
+                    return c.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                  };
+
+                  let iconVariant = cond;
+                  if (cond === 'partlycloudy' && states['sun.sun']?.state === 'below_horizon') {
+                    iconVariant = 'partly-cloudy-night';
+                  }
+
+                  const summary = states['sensor.pirateweather_summary_0d']?.state 
+                    || states['sensor.pirateweather_hourly_summary']?.state 
+                    || "Clear conditions expected.";
+
+                  return `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%; color: #ffffff; padding: 0 4px;">
+                      <div style="display: flex; align-items: flex-start; gap: 8px;">
+                        <span style="font-size: 130px; font-weight: 100; line-height: 0.8; letter-spacing: -6px;">${temp}</span>
+                        <span style="font-size: 38px; font-weight: 200; line-height: 1; opacity: 0.3; margin-top: 4px;">°</span>
+                        
+                        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-left: 12px; padding-bottom: 6px;">
+                          <span style="font-size: 22px; font-weight: 300; letter-spacing: -0.5px;">${formatCond(cond)}</span>
+                          <span style="font-size: 13px; font-weight: 400; opacity: 0.4;">Feels like ${apparent}°</span>
+                        </div>
+                      </div>
+                      
+                      <div style="max-width: 240px; text-align: right; padding-bottom: 8px;">
+                        <p style="font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.4); line-height: 1.6; margin: 0;">
+                          ${summary}
+                        </p>
+                      </div>
+                    </div>
+                  `;
+                ]]]
+              timeline: |
+                [[[
+                  let hourly = states['sensor.pirate_weather_hourly']?.attributes?.forecast || [];
+                  if (!hourly || hourly.length === 0) return '';
+                  
+                  let nodesHtml = '';
+                  const next7 = hourly.slice(0, 7);
+                  
+                  for(let i=0; i<7; i++) {
+                    if (!next7[i]) break;
+                    let hDate = new Date(next7[i].datetime);
+                    let hTime = hDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+                    let hIcon = next7[i].condition;
+                    if (hIcon === 'partlycloudy' && states['sun.sun']?.state === 'below_horizon') {
+                      hIcon = 'partly-cloudy-night';
+                    }
+                    let hTemp = Math.round(next7[i].temperature);
+                    
+                    nodesHtml += `
+                      <div style="display: flex; flex-direction: column; align-items: center; width: 52px;">
+                        <span style="font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.3); margin-bottom: 10px;">${hTime}</span>
+                        <img src="/local/weather_icons/${hIcon}.svg" onerror="this.onerror=null; this.src='/local/weather_icons/cloudy.svg';" style="width: 22px; height: 22px; z-index: 3;" />
+                        <span style="font-size: 14px; font-weight: 600; color: #ffffff; margin-top: 12px;">${hTemp}°</span>
+                      </div>
+                    `;
+                  }
+
+                  return `
+                    <div style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.03); border-radius: 16px; padding: 18px 16px;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                        ${nodesHtml}
+                      </div>
+                    </div>
+                  `;
+                ]]]
+              forecast_strips: |
+                [[[
+                  if (!entity) return '';
+                  
+                  const safeRound = (val) => (val !== undefined && val !== null && !isNaN(val)) ? Math.round(val) : '--';
+                  const wind = safeRound(states['sensor.pirateweather_wind_speed']?.state);
+                  const windUnit = entity.attributes.wind_speed_unit || 'km/h';
+                  let windBearing = entity.attributes.wind_bearing || 0;
+                  const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+                  const windDir = directions[Math.round(((windBearing %= 360) < 0 ? windBearing + 360 : windBearing) / 45) % 8];
+                  const humidity = safeRound(states['sensor.pirateweather_humidity']?.state);
+                  const rain = safeRound(states['sensor.pirateweather_precip_probability_0d']?.state || states['sensor.pirateweather_precip_probability']?.state || '0');
+
+                  let dailyHtml = '';
+                  for(let i=1; i<=3; i++) {
+                    let dHighState = states[`sensor.pirateweather_daytime_high_temperature_${i}d`]?.state;
+                    let dLowState = states[`sensor.pirateweather_overnight_low_temperature_${i}d`]?.state;
+                    
+                    if(dHighState && dHighState !== 'unknown' && dHighState !== 'unavailable') {
+                      let dIcon = states[`sensor.pirateweather_icon_${i}d`]?.state || 'cloudy';
+                      let dDate = new Date(Date.now() + 86400000 * i);
+                      let dDayStr = dDate.toLocaleDateString('en-US', { weekday: 'short' });
+                      let dHigh = Math.round(dHighState);
+                      let dLow = dLowState ? Math.round(dLowState) : '--';
+
+                      dailyHtml += `
+                        <div style="display: flex; align-items: center; gap: 12px; color: #ffffff; font-size: 13px; background: rgba(255,255,255,0.03); padding: 10px 16px; border-radius: 12px; flex: 1; justify-content: center; min-width: 90px;">
+                          <span style="font-weight: 400; opacity: 0.4; text-transform: uppercase; width: 32px;">${dDayStr}</span>
+                          <img src="/local/weather_icons/${dIcon}.svg" onerror="this.onerror=null; this.src='/local/weather_icons/cloudy.svg';" style="width: 18px; height: 18px; opacity: 0.8;" />
+                          <span style="font-weight: 600;">${dHigh}°<span style="font-weight: 400; opacity: 0.3; margin-left: 4px;">${dLow}°</span></span>
+                        </div>
+                      `;
+                    }
+                  }
+
+                  return `
+                    <div style="display: flex; flex-direction: column; width: 100%; box-sizing: border-box; padding-top: 12px;">
+                      
+                      <!-- Outer Row Section Split (Restored borderless layout) -->
+                      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 16px;">
+                        
+                        <!-- Left Block Array -->
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                          ${dailyHtml}
+                        </div>
+
+                        <!-- Right Borderless Telemetry Row -->
+                        <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.35); letter-spacing: 0.3px; padding-left: 12px;">
+                          <span>WIND <span style="color: #fff; font-weight: 600; margin-left: 4px;">${windDir} ${wind} ${windUnit}</span></span>
+                          <span>&bull;</span>
+                          <span>HUMIDITY <span style="color: #fff; font-weight: 600; margin-left: 4px;">${humidity}%</span></span>
+                          <span>&bull;</span>
+                          <span>PRECIP <span style="color: #fff; font-weight: 600; margin-left: 4px;">${rain}%</span></span>
+                        </div>
+
+                      </div>
+
+                    </div>
+                  `;
+                ]]]
+      - type: grid
+        cards: []
+    cards: []
+  - title: Transit
+    path: logistics
+    icon: mdi:train-car-passenger
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:button-card
+            entity: weather.pirateweather
+            update_interval: 60000
+            show_state: false
+            show_icon: false
+            name: |
+              [[[
+                const time = new Date().toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
+                const date = new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
+                return `
+                  <div style="text-align: left; color: #ffffff;">
+                    <div style="font-size: 32px; font-weight: 300; letter-spacing: -0.5px; line-height: 1.2; height: 38.4px; display: flex; align-items: center;">
+                      Transit & <span style="font-weight: 700; margin-left: 6px;">Air</span>.
+                    </div>
+                    <div style="font-size: 14px; font-weight: 500; opacity: 0.5; line-height: 1.2; margin-top: 6px;">
+                      Borgfelder &bull; Hamburg
+                    </div>
+                  </div>
+                `;
+              ]]]
+            styles:
+              card:
+                - background: none
+                - border: none
+                - box-shadow: none
+                - padding: 10px 0px 20px 0px
+              grid:
+                - grid-template-areas: |
+                    "n weather"
+                - grid-template-columns: 1fr auto
+                - grid-template-rows: auto
+              name:
+                - justify-self: start
+                - align-self: start
+                - text-align: left
+              custom_fields:
+                weather:
+                  - justify-self: end
+                  - align-self: start
+                  - text-align: right
+            custom_fields:
+              weather: |
+                [[[
+                  const aqi = states['sensor.wilhelmsburg_hamburg_germany_air_quality_index']?.state || 'N/A';
+                  const pollutant = (states['sensor.wilhelmsburg_hamburg_germany_dominant_pollutant']?.state || 'N/A').toUpperCase();
+                  return `
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; text-align: right; color: #ffffff;">
+                      <div style="display: flex; align-items: center; gap: 8px; height: 38.4px;">
+                        <span style="font-size: 15px; font-weight: 600; opacity: 0.5;">AQI</span>
+                        <span style="font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -0.5px;">${aqi}</span>
+                      </div>
+                      <div style="font-size: 14px; font-weight: 500; opacity: 0.5; line-height: 1.2; margin-top: 6px;">Dominant: ${pollutant}</div>
+                    </div>
+                  `;
+                ]]]
+            grid_options:
+              columns: full
+          - square: false
+            type: grid
+            columns: 3
+            cards:
+              - type: custom:button-card
+                template: seamless_stat
+                entity: sensor.next_s1_from_berliner_tor
+                name: Next S1 Train
+                icon: mdi:train
+              - type: custom:button-card
+                template: seamless_stat
+                entity: sensor.next_u2_from_berliner_tor
+                name: Next U2 Train
+                icon: mdi:subway-variant
+              - type: custom:button-card
+                template: seamless_stat
+                entity: sensor.next_u4_from_berliner_tor
+                name: Next U4 Train
+                icon: mdi:subway-variant
+          - square: false
+            type: grid
+            columns: 2
+            cards:
+              - type: custom:button-card
+                template: seamless_stat
+                entity: sensor.wilhelmsburg_hamburg_germany_pm2_5
+                name: PM2.5 Level
+                icon: mdi:molecule
+              - type: custom:button-card
+                template: seamless_stat
+                entity: todo.student_planning_2
+                name: Active Tasks
+                icon: mdi:notebook-outline
+    cards: []
+  - type: panel
+    title: Calendar
+    path: calendar
+    cards:
+      - type: custom:button-card
+        triggers_update: all
+        styles:
+          card:
+            - background: "#000000"
+            - border-radius: 0px
+            - box-shadow: none
+            - padding: 0px
+            - height: 100vh
+            - width: 100vw
+            - box-sizing: border-box
+            - overflow: hidden
+          grid:
+            - grid-template-areas: "\"content\""
+            - grid-template-columns: 1fr
+            - grid-template-rows: 1fr
+        custom_fields:
+          content: |
+            [[[
+              if (!hass || !hass.states) return '';
+
+              const now = new Date();
+              const fullDays = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+              const fullMonths = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+
+              const displayDay = fullDays[now.getDay()];
+              const displayMonth = fullMonths[now.getMonth()];
+              const currentDate = String(now.getDate()).padStart(2, '0');
+              const currentYear = now.getFullYear();
+
+              // Format ticking digital clock
+              const pad = (num) => String(num).padStart(2, '0');
+              let hours = now.getHours();
+              const minutes = pad(now.getMinutes());
+              const ampm = hours >= 12 ? 'PM' : 'AM';
+              hours = hours % 12;
+              hours = hours ? hours : 12;
+              const displayTime = pad(hours) + ':' + minutes + ' ' + ampm;
+
+              // --- Streamlined Safe Data Extraction Engine ---
+              let tasksList = [];
+              let eventsList = [];
+              const keys = Object.keys(hass.states);
+
+              for (let i = 0; i < keys.length; i++) {
+                const id = keys[i];
+                const entity = hass.states[id];
+                if (!entity || entity.state === 'unavailable' || entity.state === 'unknown') continue;
+
+                if (id.startsWith('todo.')) {
+                  if (entity.attributes && entity.attributes.all_tasks) {
+                    const arr = Array.isArray(entity.attributes.all_tasks) ? entity.attributes.all_tasks : entity.attributes.all_tasks.split(',');
+                    tasksList = tasksList.concat(arr.map(t => t.trim()));
+                  } else if (entity.attributes && entity.attributes.tasks) {
+                    if (Array.isArray(entity.attributes.tasks)) tasksList = tasksList.concat(entity.attributes.tasks);
+                  }
+                }
+
+                if (id.startsWith('calendar.') && !id.endsWith('.workday_sensor_calendar')) {
+                  if (entity.attributes && entity.attributes.message) {
+                    eventsList.push(entity.attributes.message);
+                  }
+                  if (entity.attributes && entity.attributes.all_tasks) {
+                    const arr = Array.isArray(entity.attributes.all_tasks) ? entity.attributes.all_tasks : entity.attributes.all_tasks.split(',');
+                    tasksList = tasksList.concat(arr.map(t => t.trim()));
+                  }
+                }
+              }
+
+              const uniqueTasks = [...new Set(tasksList.filter(Boolean))].slice(0, 3);
+              const uniqueEvents = [...new Set(eventsList.filter(Boolean))].slice(0, 3);
+
+              // --- HTML String Container Builders ---
+              let tasksHtml = '';
+              for (let i = 0; i < uniqueTasks.length; i++) {
+                tasksHtml += '<div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box;"><div style="width: 8px; height: 8px; border-radius: 2px; background: #ff3b30; flex-shrink: 0;"></div><div style="color: #ffffff; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.9;">' + uniqueTasks[i] + '</div></div>';
+              }
+
+              let eventsHtml = '';
+              for (let i = 0; i < uniqueEvents.length; i++) {
+                eventsHtml += '<div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box;"><div style="width: 6px; height: 6px; border-radius: 50%; background: #ffffff; flex-shrink: 0; opacity: 0.4;"></div><div style="color: #ffffff; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.9;">' + uniqueEvents[i] + '</div></div>';
+              }
+
+              return `
+                <div style="display: flex; width: 100%; height: 100%; background: #000000; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; padding: 40px 60px;">
+                  
+                  <div style="display: grid; grid-template-columns: 1.2fr 1fr; width: 100%; max-width: 1100px; gap: 80px; align-items: center;">
+                    
+                    <div style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center;">
+                      <div style="font-size: 16px; font-weight: 700; color: #ff3b30; letter-spacing: 4px; line-height: 1; text-transform: uppercase; margin-bottom: 12px;">
+                        ${displayDay} / ${displayMonth}
+                      </div>
+                      <div style="font-size: 140px; font-weight: 900; line-height: 0.85; color: #ffffff; letter-spacing: -6px; margin: 0;">
+                        ${currentDate}
+                      </div>
+                      <div style="font-size: 28px; font-weight: 300; color: #8e8e93; letter-spacing: -0.5px; margin-top: 16px; display: flex; align-items: center; gap: 12px;">
+                        <span>${displayTime}</span>
+                        <span style="width: 4px; height: 4px; background: #8e8e93; border-radius: 50%;"></span>
+                        <span>${currentYear}</span>
+                      </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 40px; width: 100%;">
+                      
+                      <div style="display: flex; flex-direction: column; width: 100%; gap: 14px;">
+                        <div style="color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.3; padding-left: 2px;">
+                          PENDING TASKS
+                        </div>
+                        <div style="display: flex; flex-direction: column; width: 100%; gap: 10px;">
+                          ${tasksHtml || '<div style="color: #ffffff; opacity: 0.2; font-size: 14px; font-style: italic; padding: 8px 4px;">No remaining items</div>'}
+                        </div>
+                      </div>
+
+                      <div style="display: flex; flex-direction: column; width: 100%; gap: 14px;">
+                        <div style="color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.3; padding-left: 2px;">
+                          UPCOMING SCHEDULE
+                        </div>
+                        <div style="display: flex; flex-direction: column; width: 100%; gap: 10px;">
+                          ${eventsHtml || '<div style="color: #ffffff; opacity: 0.2; font-size: 14px; font-style: italic; padding: 8px 4px;">Timeline clear</div>'}
+                        </div>
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                </div>
+              `;
+            ]]]
+  - type: panel
+    title: Info
+    path: info
+    cards:
+      - type: custom:button-card
+        variables:
+          background: "#0c0c0e"
+          text_color: "#e3e3e6"
+          infocardversion: 1.4.0
+        template:
+          - variable_template
+          - body_template
+        styles:
+          grid:
+            - grid-template-areas: |
+                "title status"  
+                "message message"
+                "assist assist"        
+            - grid-template-rows: min-content 1fr min-content
+            - grid-template-columns: 1fr 1fr
+          card:
+            - background-color: "[[[ return variables.background; ]]]"
+            - border-radius: 0px
+            - box-shadow: none
+            - border: none
+            - padding: 6% 10% 8% 10%
+          custom_fields:
+            message:
+              - display: flex
+              - flex-direction: column
+              - justify-content: center
+              - align-items: flex-start
+              - width: 100%
+              - max-height: 65vh
+              - overflow-y: auto
+              - scrollbar-width: none
+              - "-ms-overflow-style": none
+        custom_fields:
+          title: ""
+          message: |
+            [[[
+              const msg = variables.var_message || "";
+              const isPortrait = window.viewAssistResponsive?.orientation === "portrait";
+              const fontSize = isPortrait ? "clamp(24px, 7.5vw, 65px)" : "clamp(24px, 4.2vw, 80px)";
+              return `
+                <style>
+                  .scroll-container::-webkit-scrollbar {
+                    display: none; /* Hide scrollbar on Chrome/Safari/Webkit engines */
+                  }
+                </style>
+                <div class="scroll-container" style="
+                  font-size: ${fontSize}; 
+                  font-weight: 400; 
+                  color: ${variables.text_color}; 
+                  line-height: 1.25; 
+                  font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif; 
+                  letter-spacing: -0.02em; 
+                  text-align: left; 
+                  word-break: break-word;
+                  white-space: normal;
+                  max-width: 1000px;
+                ">
+                  ${msg}
+                </div>
+              `;
+            ]]]
+  - type: panel
+    title: Infopic
+    path: infopic
+    cards:
+      - type: custom:button-card
+        variables:
+          background: "#0c0c0e"
+          text_color: "#e3e3e6"
+          shadow_color: rgba(0, 0, 0, 0.6)
+          infopiccardversion: 1.4.0
+        template:
+          - variable_template
+          - body_template
+        styles:
+          grid:
+            - grid-template-areas: |-
+                [[[
+                  if (window.viewAssistResponsive?.orientation === "portrait") {
+                    return `"title status"
+                            "image image"
+                            "message message"
+                            "assist assist"`;
+                  }
+                  return `"title status"  
+                          "message image"
+                          "assist assist"`;
+                ]]]
+            - grid-template-rows: |-
+                [[[
+                  if (window.viewAssistResponsive?.orientation === "portrait") {
+                    return "min-content auto auto min-content";
+                  }
+                  return "min-content 1fr min-content";
+                ]]]
+            - grid-template-columns: |-
+                [[[
+                  if (window.viewAssistResponsive?.orientation === "portrait") {
+                    return "1fr 1fr";
+                  }
+                  return "1.2fr 0.8fr";
+                ]]]
+            - column-gap: 8%
+            - row-gap: 4%
+          card:
+            - background-color: "[[[ return variables.background; ]]]"
+            - border-radius: 0px
+            - box-shadow: none
+            - border: none
+            - padding: 6% 10% 8% 10%
+          custom_fields:
+            message:
+              - display: flex
+              - flex-direction: column
+              - justify-content: center
+              - align-items: flex-start
+              - width: 100%
+              - max-height: 65vh
+              - overflow-y: auto
+              - scrollbar-width: none
+              - "-ms-overflow-style": none
+            image:
+              - align-self: center
+              - justify-self: center
+              - width: 100%
+              - height: auto
+        custom_fields:
+          title: ""
+          image:
+            card:
+              type: picture
+              image: >-
+                [[[ return
+                states[variables.var_assistsat_entity].attributes.image; ]]]
+              card_mod:
+                style: |
+                  ha-card {
+                    border-radius: 28px !important;
+                    overflow: hidden !important;
+                    box-shadow: 0 20px 50px var(--shadow_color, rgba(0, 0, 0, 0.6)) !important;
+                    border: none !important;
+                  }
+                  ha-card img {
+                    object-fit: cover !important;
+                    aspect-ratio: 4 / 3 !important;
+                  }
+          message: |
+            [[[
+              const msg = variables.var_message || "";
+              const isPortrait = window.viewAssistResponsive?.orientation === "portrait";
+              const fontSize = isPortrait ? "clamp(20px, 6.5vw, 55px)" : "clamp(20px, 3.8vw, 70px)";
+              return `
+                <style>
+                  .scroll-container::-webkit-scrollbar {
+                    display: none;
+                  }
+                </style>
+                <div class="scroll-container" style="
+                  font-size: ${fontSize}; 
+                  font-weight: 400; 
+                  color: ${variables.text_color}; 
+                  line-height: 1.25; 
+                  font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif; 
+                  letter-spacing: -0.02em; 
+                  text-align: left;
+                  word-break: break-word;
+                  white-space: normal;
+                ">
+                  ${msg}
+                </div>
+              `;
+            ]]]
+  - type: panel
+    title: Intent
+    path: intent
+    cards:
+      - type: custom:button-card
+        variables:
+          intentcardversion: 1.0.1
+        template:
+          - variable_template
+          - body_template
+        styles:
+          card:
+            - background-color: "#000000"
+            - border-width: 0px
+            - border-radius: 0px
+          custom_fields:
+            message:
+              - position: absolute
+              - width: 100%
+              - align-self: middle
+              - justify-self: center
+        custom_fields:
+          title: ""
+          message:
+            card:
+              type: custom:layout-card
+              layout_type: custom:masonry-layout
+              layout:
+                max_cols: 3
+              cards: >-
+                [[[ try {return
+                hass.states[variables.var_assistsat_entity].attributes.intent_entities}
+                catch { return ""}]]]
+  - type: panel
+    title: Music
+    path: music
+    cards:
+      - type: custom:button-card
+        show_name: false
+        show_icon: false
+        show_state: false
+        triggers_update: all
+        variables:
+          var_musicplayer_device: media_player.judy_media_player_3
+        custom_fields:
+          background: |
+            [[[
+              const player = hass.states[variables.var_musicplayer_device];
+              const art = player?.attributes?.entity_picture_local || player?.attributes?.entity_picture || '';
+              
+              /* Fixed: Removed the dominant white gradient overlay. 
+                 Uses your native working <img> filter approach with increased saturation 
+                 and scale to extract vibrant background colors directly from the art. */
+              return art ? `
+                <div style="position:absolute; top:0; left:0; width:100vw; height:85vh; overflow:hidden; z-index:0; background-color:#111;">
+                  <img src="${art}" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; filter:blur(60px) saturate(2.2) brightness(0.65); transform:scale(1.3);" />
+                </div>
+              ` : '<div style="position:absolute; top:0; left:0; width:100vw; height:85vh; background:#222; z-index:0;"></div>';
+            ]]]
+          main_info: |
+            [[[
+              const player = hass.states[variables.var_musicplayer_device];
+              if (!player) return `<div style="color:white;padding:40px;font-size:20px;font-family:sans-serif;z-index:1;position:relative;">Player not found</div>`;
+
+              const title = player.attributes.media_title || 'Nothing Playing';
+              const artist = player.attributes.media_artist || player.attributes.media_album_artist || 'Unknown Artist';
+              const album = player.attributes.media_album_name || artist;
+              const art = player.attributes.entity_picture_local || player.attributes.entity_picture || '';
+
+              /* Fixed: Flipped text color to white to ensure high contrast against the colored artwork backdrop. */
+              return `
+                <div style="position:relative;z-index:1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:100%;height:100%;color:white;padding:0 6vw;box-sizing:border-box;gap:5vw;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                  ${art ? `<img src="${art}" style="width:50vh;height:50vh;max-width:35vw;max-height:35vw;object-fit:cover;border-radius:12px;border: 1.5px solid rgba(255,255,255,0.25);box-shadow:0 15px 40px rgba(0,0,0,0.5);flex-shrink:0;" />` : `<div style="width:50vh;height:50vh;max-width:35vw;max-height:35vw;border-radius:12px;border: 1.5px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;"><ha-icon icon="mdi:music" style="--mdc-icon-size: 60px; opacity: 0.4; color: white;"></ha-icon></div>`}
+                  
+                  <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;width:100%;max-width:48vw;text-align:left;">
+                    <div style="font-size:2.8vh;opacity:0.65;margin-bottom:0.8vh;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">${album}</div>
+                    <div style="font-size:9.5vh;font-weight:700;line-height:1.1;margin-bottom:1.2vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;letter-spacing:-0.03em;text-shadow: 0 4px 12px rgba(0,0,0,0.25);">${title}</div>
+                    <div style="font-size:3.5vh;opacity:0.9;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">${artist}</div>
+                  </div>
+                </div>
+              `;
+            ]]]
+          progress: |
+            [[[
+              const player = hass.states[variables.var_musicplayer_device];
+              if (!player || player.state === 'unavailable') return '';
+              
+              const position = parseFloat(player.attributes.media_position || 0);
+              const duration = parseFloat(player.attributes.media_duration || 0);
+              const state = player.state;
+              
+              if (duration <= 0) return '';
+
+              // Calculate the exact real-time playback position
+              let currentPos = position;
+              if (state === 'playing' && player.attributes.media_position_updated_at) {
+                const updatedAt = new Date(player.attributes.media_position_updated_at).getTime() / 1000;
+                currentPos += (Date.now() / 1000 - updatedAt);
+              }
+              
+              // Express progress as a decimal factor between 0.0 and 1.0 for scaleX
+              const startRatio = Math.min(1, Math.max(0, currentPos / duration));
+              const remainingTime = duration - currentPos;
+
+              // Generate a unique animation ID to prevent CSS collision during track changes
+              const animId = 'anim_' + variables.var_musicplayer_device.replace(/[^a-zA-Z0-9]/g, '');
+
+              return `
+                <div style="width:100%; height:100%; background: rgba(255,255,255,0.1); position:relative; z-index:2; overflow:hidden;">
+                  <style>
+                    @keyframes ${animId} {
+                      from { transform: scaleX(${startRatio}); }
+                      to { transform: scaleX(1); }
+                    }
+                  </style>
+                  <div style="
+                    width: 100%;
+                    height: 100%; 
+                    background: #1db954; 
+                    transform-origin: left center;
+                    transform: scaleX(${startRatio});
+                    ${state === 'playing' && remainingTime > 0 ? `animation: ${animId} ${remainingTime}s linear forwards;` : ''}
+                    will-change: transform;
+                  "></div>
+                </div>
+              `;
+            ]]]
+          down:
+            card:
+              type: custom:button-card
+              show_name: false
+              icon: mdi:menu-down
+              styles:
+                card:
+                  - background: transparent
+                  - border: none
+                  - box-shadow: none
+                icon:
+                  - color: white
+                  - width: 55px
+                  - height: 55px
+          shuffle:
+            card:
+              type: custom:button-card
+              entity: "[[[ return variables.var_musicplayer_device ]]]"
+              show_name: false
+              icon: mdi:shuffle-variant
+              styles:
+                card:
+                  - background: transparent
+                  - border: none
+                  - box-shadow: none
+                icon:
+                  - color: >-
+                      [[[ return entity?.attributes?.shuffle ? '#1db954' :
+                      'rgba(255,255,255,0.65)' ]]]
+                  - width: 38px
+                  - height: 38px
+              tap_action:
+                action: call-service
+                service: media_player.shuffle_set
+                service_data:
+                  entity_id: "[[[ return variables.var_musicplayer_device ]]]"
+                  shuffle: "[[[ return !entity?.attributes?.shuffle ]]]"
+          prev:
+            card:
+              type: custom:button-card
+              show_name: false
+              icon: mdi:skip-previous
+              styles:
+                card:
+                  - background: transparent
+                  - border: none
+                  - box-shadow: none
+                icon:
+                  - color: white
+                  - width: 48px
+                  - height: 48px
+              tap_action:
+                action: call-service
+                service: media_player.media_previous_track
+                service_data:
+                  entity_id: "[[[ return variables.var_musicplayer_device ]]]"
+          play:
+            card:
+              type: custom:button-card
+              entity: "[[[ return variables.var_musicplayer_device ]]]"
+              show_name: false
+              show_state: false
+              icon: mdi:play
+              state:
+                - value: playing
+                  icon: mdi:pause
+              styles:
+                card:
+                  - background: transparent
+                  - border: none
+                  - box-shadow: none
+                icon:
+                  - color: white
+                  - width: 64px
+                  - height: 64px
+              tap_action:
+                action: call-service
+                service: media_player.media_play_pause
+                service_data:
+                  entity_id: "[[[ return variables.var_musicplayer_device ]]]"
+          next:
+            card:
+              type: custom:button-card
+              show_name: false
+              icon: mdi:skip-next
+              styles:
+                card:
+                  - background: transparent
+                  - border: none
+                  - box-shadow: none
+                icon:
+                  - color: white
+                  - width: 48px
+                  - height: 48px
+              tap_action:
+                action: call-service
+                service: media_player.media_next_track
+                service_data:
+                  entity_id: "[[[ return variables.var_musicplayer_device ]]]"
+          repeat:
+            card:
+              type: custom:button-card
+              entity: "[[[ return variables.var_musicplayer_device ]]]"
+              show_name: false
+              icon: mdi:repeat
+              styles:
+                card:
+                  - background: transparent
+                  - border: none
+                  - box-shadow: none
+                icon:
+                  - color: >-
+                      [[[ return (entity?.attributes?.repeat &&
+                      entity?.attributes?.repeat !== 'off') ? '#1db954' :
+                      'rgba(255,255,255,0.65)' ]]]
+                  - width: 38px
+                  - height: 38px
+              tap_action:
+                action: call-service
+                service: media_player.repeat_set
+                service_data:
+                  entity_id: "[[[ return variables.var_musicplayer_device ]]]"
+                  repeat: >-
+                    [[[ return (entity?.attributes?.repeat === 'off' ||
+                    !entity?.attributes?.repeat) ? 'all' : 'off' ]]]
+          empty: |
+            [[[ return `` ]]]
+        styles:
+          card:
+            - background-color: "#0a0a0a"
+            - height: 100vh
+            - width: 100vw
+            - padding: 0
+            - margin: 0
+            - overflow: hidden
+            - position: relative
+          grid:
+            - grid-template-areas: >
+                "main_info main_info main_info main_info main_info main_info
+                main_info"
+
+                "progress progress progress progress progress progress progress"
+
+                "down shuffle prev play next repeat empty"
+            - grid-template-rows: 85vh 6px 14vh
+            - grid-template-columns: 15vw 14vw 14vw 14vw 14vw 14vw 11vw
+          custom_fields:
+            background:
+              - position: absolute
+              - top: 0
+              - left: 0
+              - width: 100%
+              - height: 100%
+              - z-index: 0
+              - pointer-events: none
+            main_info:
+              - width: 100%
+              - height: 100%
+              - z-index: 1
+              - pointer-events: none
+            progress:
+              - width: 100%
+              - height: 100%
+              - z-index: 2
+              - pointer-events: none
+            down:
+              - width: 100%
+              - height: 100%
+              - display: flex
+              - align-items: center
+              - justify-content: center
+              - z-index: 3
+            shuffle:
+              - width: 100%
+              - height: 100%
+              - display: flex
+              - align-items: center
+              - justify-content: center
+              - z-index: 3
+            prev:
+              - width: 100%
+              - height: 100%
+              - display: flex
+              - align-items: center
+              - justify-content: center
+              - z-index: 3
+            play:
+              - width: 100%
+              - height: 100%
+              - display: flex
+              - align-items: center
+              - justify-content: center
+              - z-index: 3
+            next:
+              - width: 100%
+              - height: 100%
+              - display: flex
+              - align-items: center
+              - justify-content: center
+              - z-index: 3
+            repeat:
+              - width: 100%
+              - height: 100%
+              - display: flex
+              - align-items: center
+              - justify-content: center
+              - z-index: 3
+            empty:
+              - width: 100%
+              - height: 100%
+  - type: panel
+    path: Clock2
+    title: Clock 2
+    cards:
+      - type: custom:button-card
+        variables:
+          clockcardversion: 4.3.0
+          var_assistsat_entity: assist.satellite
+          var_weather_entity: weather.pirateweather
+        template:
+          - variable_template
+          - responsive_base
+          - body_template
+        styles:
+          card:
+            - background-color: "#000000"
+            - padding: 0
+            - height: 100vh
+            - width: 100vw
+            - overflow: hidden
+            - border: none
+            - box-shadow: none
+          custom_fields:
+            content:
+              - position: absolute
+              - top: 50%
+              - left: 50%
+              - transform: translate(-50%, -50%)
+              - width: 100vw
+              - height: 100vh
+              - display: flex
+              - align-items: center
+              - justify-content: center
+        custom_fields:
+          content: |
+            [[[
+              // 1. Analog Clock Rotations
+              const now = new Date();
+              const hours = now.getHours();
+              const minutes = now.getMinutes();
+              const hrAngle = (hours % 12) * 30 + minutes * 0.5;
+              const minAngle = minutes * 6;
+
+              // Premium Mint/Sage Accent Color
+              const accentColor = "#bbf7d0"; 
+
+              return `
+                <div style="position: relative; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; box-sizing: border-box; user-select: none;">
+                  
+                  <!-- ================= MIDDLE LAYER: FIXED COORD CLOCK CENTER ================= -->
+                  <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;">
+                    
+                    <!-- Hour Hand -->
+                    <div style="position: absolute; width: 9.38vmin; height: 28.75vmin; background: #ffffff; border-radius: 40px; transform-origin: center 85%; transform: translate(0, -35%) rotate(${hrAngle}deg); box-shadow: 0 4px 25px rgba(0,0,0,0.65);"></div>
+                    
+                    <!-- Minute Hand -->
+                    <div style="position: absolute; width: 6.88vmin; height: 45vmin; background: ${accentColor}; border-radius: 40px; transform-origin: center 90%; transform: translate(0, -40%) rotate(${minAngle}deg); opacity: 0.95; box-shadow: 0 4px 25px rgba(0,0,0,0.65);"></div>
+                    
+                    <!-- Center Pivot Core -->
+                    <div style="position: absolute; width: 3.13vmin; height: 3.13vmin; background: #000000; border-radius: 50%; z-index: 4;"></div>
+                  </div>
+
+                </div>
+              `;
+            ]]]
+  - type: panel
+    title: Apps
+    path: apps
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: horizontal-stack
+            card_mod:
+              style: |
+                #root {
+                  justify-content: center !important;
+                  gap: 20px !important; /* Spacing between cards in row 1 */
+                }
+            cards:
+              - type: custom:button-card
+                name: Portal Settings
+                icon: mdi:cog
+                tooltip: Portal Settings
+                tap_action:
+                  action: url
+                  url_path: app://com.facebook.alohaapps.settings
+                styles:
+                  card:
+                    - background: none
+                    - width: 112px
+                    - padding: 0px
+                    - box-shadow: none
+                    - border: none
+                  grid:
+                    - grid-template-areas: "\"i\" \"n\""
+                    - grid-template-rows: 112px auto
+                    - justify-items: center
+                  img_cell:
+                    - background: var(--ha-card-background, var(--card-background-color))
+                    - border-radius: 24px
+                    - width: 112px
+                    - height: 112px
+                    - box-shadow: 0 6px 16px rgba(0,0,0,0.15)
+                  icon:
+                    - width: 48px
+                    - color: "#1877F2"
+                  name:
+                    - font-size: 12px
+                    - font-weight: "500"
+                    - color: var(--primary-text-color)
+                    - margin-top: 8px
+                    - text-align: center
+                    - white-space: normal
+              - type: custom:button-card
+                name: SmartTube
+                icon: mdi:youtube
+                tooltip: SmartTube
+                tap_action:
+                  action: url
+                  url_path: app://org.smarttube.stable
+                styles:
+                  card:
+                    - background: none
+                    - width: 112px
+                    - padding: 0px
+                    - box-shadow: none
+                    - border: none
+                  grid:
+                    - grid-template-areas: "\"i\" \"n\""
+                    - grid-template-rows: 112px auto
+                    - justify-items: center
+                  img_cell:
+                    - background: var(--ha-card-background, var(--card-background-color))
+                    - border-radius: 24px
+                    - width: 112px
+                    - height: 112px
+                    - box-shadow: 0 6px 16px rgba(0,0,0,0.15)
+                  icon:
+                    - width: 48px
+                    - color: "#FF0000"
+                  name:
+                    - font-size: 12px
+                    - font-weight: "500"
+                    - color: var(--primary-text-color)
+                    - margin-top: 8px
+                    - text-align: center
+                    - white-space: normal
+              - type: custom:button-card
+                name: Browser
+                icon: mdi:google-chrome
+                tooltip: Browser
+                tap_action:
+                  action: url
+                  url_path: app://com.brave.browser
+                styles:
+                  card:
+                    - background: none
+                    - width: 112px
+                    - padding: 0px
+                    - box-shadow: none
+                    - border: none
+                  grid:
+                    - grid-template-areas: "\"i\" \"n\""
+                    - grid-template-rows: 112px auto
+                    - justify-items: center
+                  img_cell:
+                    - background: var(--ha-card-background, var(--card-background-color))
+                    - border-radius: 24px
+                    - width: 112px
+                    - height: 112px
+                    - box-shadow: 0 6px 16px rgba(0,0,0,0.15)
+                  icon:
+                    - width: 48px
+                    - color: "#FF5A00"
+                  name:
+                    - font-size: 12px
+                    - font-weight: "500"
+                    - color: var(--primary-text-color)
+                    - margin-top: 8px
+                    - text-align: center
+                    - white-space: normal
+              - type: custom:button-card
+                name: Files
+                icon: mdi:folder
+                tooltip: Files
+                tap_action:
+                  action: url
+                  url_path: app://me.zhanghai.android.files
+                styles:
+                  card:
+                    - background: none
+                    - width: 112px
+                    - padding: 0px
+                    - box-shadow: none
+                    - border: none
+                  grid:
+                    - grid-template-areas: "\"i\" \"n\""
+                    - grid-template-rows: 112px auto
+                    - justify-items: center
+                  img_cell:
+                    - background: var(--ha-card-background, var(--card-background-color))
+                    - border-radius: 24px
+                    - width: 112px
+                    - height: 112px
+                    - box-shadow: 0 6px 16px rgba(0,0,0,0.15)
+                  icon:
+                    - width: 48px
+                    - color: "#FFA000"
+                  name:
+                    - font-size: 12px
+                    - font-weight: "500"
+                    - color: var(--primary-text-color)
+                    - margin-top: 8px
+                    - text-align: center
+                    - white-space: normal
+          - type: horizontal-stack
+            cards:
+              - type: custom:button-card
+                name: Immortal
+                icon: mdi:rocket-launch
+                tooltip: Immortal
+                tap_action:
+                  action: url
+                  url_path: app://com.immortal.launcher
+                styles:
+                  card:
+                    - background: none
+                    - width: 112px
+                    - padding: 0px
+                    - box-shadow: none
+                    - border: none
+                  grid:
+                    - grid-template-areas: "\"i\" \"n\""
+                    - grid-template-rows: 112px auto
+                    - justify-items: center
+                  img_cell:
+                    - background: var(--ha-card-background, var(--card-background-color))
+                    - border-radius: 24px
+                    - width: 112px
+                    - height: 112px
+                    - box-shadow: 0 6px 16px rgba(0,0,0,0.15)
+                  icon:
+                    - width: 48px
+                    - color: "#00E5FF"
+                  name:
+                    - font-size: 12px
+                    - font-weight: "500"
+                    - color: var(--primary-text-color)
+                    - margin-top: 8px
+                    - text-align: center
+                    - white-space: normal
+              - type: custom:button-card
+                name: Termux
+                icon: mdi:console
+                tooltip: Termux
+                tap_action:
+                  action: url
+                  url_path: app://com.termux
+                styles:
+                  card:
+                    - background: none
+                    - width: 112px
+                    - padding: 0px
+                    - box-shadow: none
+                    - border: none
+                  grid:
+                    - grid-template-areas: "\"i\" \"n\""
+                    - grid-template-rows: 112px auto
+                    - justify-items: center
+                  img_cell:
+                    - background: var(--ha-card-background, var(--card-background-color))
+                    - border-radius: 24px
+                    - width: 112px
+                    - height: 112px
+                    - box-shadow: 0 6px 16px rgba(0,0,0,0.15)
+                  icon:
+                    - width: 48px
+                    - color: "#00FF00"
+                  name:
+                    - font-size: 12px
+                    - font-weight: "500"
+                    - color: var(--primary-text-color)
+                    - margin-top: 8px
+                    - text-align: center
+                    - white-space: normal
+              - type: custom:button-card
+                name: Settings
+                icon: mdi:cog
+                tooltip: Settings
+                tap_action:
+                  action: url
+                  url_path: app://com.android.settings
+                styles:
+                  card:
+                    - background: none
+                    - width: 112px
+                    - padding: 0px
+                    - box-shadow: none
+                    - border: none
+                  grid:
+                    - grid-template-areas: "\"i\" \"n\""
+                    - grid-template-rows: 112px auto
+                    - justify-items: center
+                  img_cell:
+                    - background: var(--ha-card-background, var(--card-background-color))
+                    - border-radius: 24px
+                    - width: 112px
+                    - height: 112px
+                    - box-shadow: 0 6px 16px rgba(0,0,0,0.15)
+                  icon:
+                    - width: 48px
+                    - color: "#90A4AE"
+                  name:
+                    - font-size: 12px
+                    - font-weight: "500"
+                    - color: var(--primary-text-color)
+                    - margin-top: 8px
+                    - text-align: center
+                    - white-space: normal
+              - type: custom:button-card
+                name: Camera
+                icon: mdi:camera
+                tooltip: Camera
+                tap_action:
+                  action: url
+                  url_path: app://net.sourceforge.opencamera
+                styles:
+                  card:
+                    - background: none
+                    - width: 112px
+                    - padding: 0px
+                    - box-shadow: none
+                    - border: none
+                  grid:
+                    - grid-template-areas: "\"i\" \"n\""
+                    - grid-template-rows: 112px auto
+                    - justify-items: center
+                  img_cell:
+                    - background: var(--ha-card-background, var(--card-background-color))
+                    - border-radius: 24px
+                    - width: 112px
+                    - height: 112px
+                    - box-shadow: 0 6px 16px rgba(0,0,0,0.15)
+                  icon:
+                    - width: 48px
+                    - color: "#009688"
+                  name:
+                    - font-size: 12px
+                    - font-weight: "500"
+                    - color: var(--primary-text-color)
+                    - margin-top: 8px
+                    - text-align: center
+                    - white-space: normal
+            card_mod:
+              style: |
+                #root {
+                  justify-content: center !important;
+                  gap: 20px !important; /* Spacing between cards in row 2 */
+                }
+        card_mod:
+          style: |
+            :host {
+              height: 70vh; /* Explicitly forces the card to claim vertical space on your screen */
+            }
+            #root {
+              display: flex !important;
+              flex-direction: column !important;
+              justify-content: center !important; /* Centers the rows vertically within that space */
+              align-items: center !important;     /* Centers the rows horizontally */
+              height: 100% !important;
+              gap: 28px !important;               /* Extra breathing room between row 1 and row 2 text */
+            }
